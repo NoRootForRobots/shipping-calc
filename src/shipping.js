@@ -5,7 +5,7 @@ const FREE_SHIPPING_FROM = 5000;
 export function shippingCost({ country, subtotal, weightKg = 0 }) {
   const base = RATES[country];
   if (base === undefined) throw new Error(`No shipping to ${country}`);
-  if (subtotal > FREE_SHIPPING_FROM) return 0;
+  if (subtotal >= FREE_SHIPPING_FROM) return 0;
   const heavy = weightKg > 10 ? Math.ceil(weightKg - 10) * 100 : 0;
   return base + heavy;
 }
