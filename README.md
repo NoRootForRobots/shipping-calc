@@ -3,3 +3,13 @@
 Shipping cost calculator for a small web shop.
 
     npm test
+
+## Shipping zones
+
+| Country | Base price |
+| ------- | ---------- |
+| DE      | 4.90 EUR   |
+| AT      | 6.90 EUR   |
+| CH      | 12.90 EUR  |
+
+Orders to any other country are rejected.
