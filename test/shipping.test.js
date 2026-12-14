@@ -50,3 +50,34 @@ test("zero and just-below-threshold subtotals still pay the normal rate", () => 
   assert.equal(shippingCost({ country: "DE", subtotal: 0 }), 490);
   assert.equal(shippingCost({ country: "DE", subtotal: 4999 }), 490);
 });
+
+test("inherited object keys are not shipping countries", () => {
+  for (const country of ["constructor", "toString", "__proto__", "valueOf", "hasOwnProperty"]) {
+    assert.throws(
+      () => shippingCost({ country, subtotal: 6000 }),
+      { name: "Error", message: `No shipping to ${country}` }
+    );
+  }
+});
+
+test("non-number subtotals are rejected with a clear error", () => {
+  assert.throws(
+    () => shippingCost({ country: "DE", subtotal: "1000" }),
+    { name: "Error", message: /Invalid subtotal: "1000" \(string\)/ }
+  );
+  for (const subtotal of [undefined, null, Object.create(null), {}, [], 10n]) {
+    assert.throws(
+      () => shippingCost({ country: "DE", subtotal }),
+      (err) => err instanceof Error && !(err instanceof TypeError) && /Invalid subtotal/.test(err.message)
+    );
+  }
+});
+
+test("non-string countries get the clear unknown-country error", () => {
+  for (const country of [undefined, Symbol("DE"), Object.create(null)]) {
+    assert.throws(
+      () => shippingCost({ country, subtotal: 1000 }),
+      (err) => err instanceof Error && !(err instanceof TypeError) && /^No shipping to /.test(err.message)
+    );
+  }
+});
