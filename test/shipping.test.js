@@ -17,3 +17,36 @@ test("heavy parcels cost one euro per extra kilogram", () => {
 test("unknown countries are rejected", () => {
   assert.throws(() => shippingCost({ country: "US", subtotal: 1000 }), /No shipping/);
 });
+
+test("unknown country error names the country", () => {
+  assert.throws(
+    () => shippingCost({ country: "US", subtotal: 1000 }),
+    { name: "Error", message: "No shipping to US" }
+  );
+});
+
+test("negative subtotal is rejected", () => {
+  assert.throws(
+    () => shippingCost({ country: "DE", subtotal: -100 }),
+    (err) => err instanceof Error && /subtotal/i.test(err.message) && err.message.includes("-100")
+  );
+});
+
+test("non-finite subtotal is rejected", () => {
+  for (const subtotal of [NaN, Infinity, -Infinity]) {
+    assert.throws(
+      () => shippingCost({ country: "DE", subtotal }),
+      (err) => err instanceof Error && /subtotal/i.test(err.message) && err.message.includes(String(subtotal)),
+      `expected subtotal ${subtotal} to throw`
+    );
+  }
+});
+
+test("unknown country is reported before an invalid subtotal", () => {
+  assert.throws(() => shippingCost({ country: "US", subtotal: -1 }), /No shipping to US/);
+});
+
+test("zero and just-below-threshold subtotals still pay the normal rate", () => {
+  assert.equal(shippingCost({ country: "DE", subtotal: 0 }), 490);
+  assert.equal(shippingCost({ country: "DE", subtotal: 4999 }), 490);
+});
