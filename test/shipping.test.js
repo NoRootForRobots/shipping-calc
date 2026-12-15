@@ -149,3 +149,65 @@ test("subtotal errors are reported before weight errors", () => {
   assert.throws(() => shippingCost({ country: "US", subtotal: -1, weightKg: -1 }), /No shipping to US/);
   assert.throws(() => shippingCost({ country: "DE", subtotal: -1, weightKg: -1 }), /Invalid subtotal: -1/);
 });
+
+test("express below the threshold adds 6.50 euros to the base rate", () => {
+  assert.equal(shippingCost({ country: "DE", subtotal: 1000, express: true }), 1140);
+  assert.equal(shippingCost({ country: "AT", subtotal: 4999, express: true }), 1340);
+  assert.equal(shippingCost({ country: "CH", subtotal: 0, express: true }), 1940);
+});
+
+test("express is never free: exactly 6.50 euros at and above the threshold", () => {
+  for (const country of ["DE", "AT", "CH"]) {
+    assert.equal(shippingCost({ country, subtotal: 5000, express: true }), 650);
+    assert.equal(shippingCost({ country, subtotal: 9000, express: true }), 650);
+  }
+});
+
+test("express and heavy surcharges add up below the threshold", () => {
+  assert.equal(shippingCost({ country: "AT", subtotal: 1000, weightKg: 12.5, express: true }), 1740);
+  assert.equal(shippingCost({ country: "DE", subtotal: 1000, weightKg: 10, express: true }), 1140);
+});
+
+test("express above the threshold waives the heavy surcharge", () => {
+  for (const country of ["DE", "AT", "CH"]) {
+    assert.equal(shippingCost({ country, subtotal: 5000, weightKg: 25, express: true }), 650);
+    assert.equal(shippingCost({ country, subtotal: 9000, weightKg: 25, express: true }), 650);
+  }
+});
+
+test("prices without express are unchanged", () => {
+  assert.equal(shippingCost({ country: "DE", subtotal: 2000 }), 490);
+  assert.equal(shippingCost({ country: "DE", subtotal: 5000 }), 0);
+  assert.equal(shippingCost({ country: "AT", subtotal: 1000, weightKg: 12.5 }), 1090);
+  assert.equal(shippingCost({ country: "DE", subtotal: 9000, weightKg: 25 }), 0);
+  assert.equal(shippingCost({ country: "DE", subtotal: 2000, express: undefined }), 490);
+});
+
+test("express false gives the same prices as no express", () => {
+  assert.equal(shippingCost({ country: "DE", subtotal: 2000, express: false }), 490);
+  assert.equal(shippingCost({ country: "DE", subtotal: 5000, express: false }), 0);
+  assert.equal(shippingCost({ country: "AT", subtotal: 1000, weightKg: 12.5, express: false }), 1090);
+  assert.equal(shippingCost({ country: "CH", subtotal: 9000, weightKg: 25, express: false }), 0);
+});
+
+test("non-boolean express is rejected with a clear error", () => {
+  assert.throws(
+    () => shippingCost({ country: "DE", subtotal: 1000, express: "yes" }),
+    { name: "Error", message: /Invalid express: "yes" \(string\)/ }
+  );
+  for (const subtotal of [1000, 6000]) {
+    for (const [express, shown] of [[1, "1"], [0, "0"], [null, "null"], [{}, "(object)"], ["true", '"true" (string)']]) {
+      assert.throws(
+        () => shippingCost({ country: "DE", subtotal, express }),
+        (err) => err instanceof Error && !(err instanceof TypeError) && /express/.test(err.message) && err.message.includes(shown),
+        `expected express ${String(express)} to throw at subtotal ${subtotal}`
+      );
+    }
+  }
+});
+
+test("express errors are reported after country, subtotal and weight errors", () => {
+  assert.throws(() => shippingCost({ country: "US", subtotal: -1, weightKg: -1, express: "yes" }), /No shipping to US/);
+  assert.throws(() => shippingCost({ country: "DE", subtotal: -1, weightKg: -1, express: "yes" }), /Invalid subtotal: -1/);
+  assert.throws(() => shippingCost({ country: "DE", subtotal: 1000, weightKg: -1, express: "yes" }), /Invalid weightKg: -1/);
+});

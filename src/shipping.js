@@ -4,6 +4,8 @@ const FREE_SHIPPING_FROM = 5000;
 // Parcels heavier than HEAVY_FROM_KG pay a flat HEAVY_SURCHARGE (cents) on top of the base rate.
 const HEAVY_FROM_KG = 10;
 const HEAVY_SURCHARGE = 400;
+// Express delivery adds a flat EXPRESS_SURCHARGE (cents) and is never free, even above FREE_SHIPPING_FROM.
+const EXPRESS_SURCHARGE = 650;
 
 // Readable form of a bad value for error messages; never throws.
 function describe(value) {
@@ -13,7 +15,7 @@ function describe(value) {
   return `(${typeof value})`;
 }
 
-export function shippingCost({ country, subtotal, weightKg = 0 }) {
+export function shippingCost({ country, subtotal, weightKg = 0, express = false }) {
   if (typeof country !== "string" || !Object.hasOwn(RATES, country)) {
     throw new Error(`No shipping to ${typeof country === "string" ? country : describe(country)}`);
   }
@@ -28,7 +30,11 @@ export function shippingCost({ country, subtotal, weightKg = 0 }) {
       `Invalid weightKg: ${describe(weightKg)} (must be a non-negative finite number of kilograms)`
     );
   }
-  if (subtotal >= FREE_SHIPPING_FROM) return 0;
+  if (typeof express !== "boolean") {
+    throw new Error(`Invalid express: ${describe(express)} (must be true or false)`);
+  }
+  const extra = express ? EXPRESS_SURCHARGE : 0;
+  if (subtotal >= FREE_SHIPPING_FROM) return extra;
   const heavy = weightKg > HEAVY_FROM_KG ? HEAVY_SURCHARGE : 0;
-  return base + heavy;
+  return base + heavy + extra;
 }
