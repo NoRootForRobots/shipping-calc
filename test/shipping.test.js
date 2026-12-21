@@ -239,3 +239,51 @@ test("heavy parcels to FR and IT add the flat 4 euro surcharge", () => {
 test("bulky parcels add a flat 9 euro surcharge", () => {
   assert.equal(shippingCost({ country: "DE", subtotal: 2000, bulky: true }), 1390);
 });
+
+test("the bulky surcharge applies in every country below the threshold", () => {
+  assert.equal(shippingCost({ country: "AT", subtotal: 4999, bulky: true }), 1590);
+  assert.equal(shippingCost({ country: "CH", subtotal: 0, bulky: true }), 2190);
+});
+
+test("bulky is never free: exactly 9 euros at and above the threshold", () => {
+  for (const country of ["DE", "AT", "CH"]) {
+    assert.equal(shippingCost({ country, subtotal: 5000, bulky: true }), 900);
+    assert.equal(shippingCost({ country, subtotal: 9000, bulky: true }), 900);
+    assert.equal(shippingCost({ country, subtotal: 9000, weightKg: 25, bulky: true }), 900);
+  }
+});
+
+test("bulky, express and heavy surcharges add up", () => {
+  assert.equal(shippingCost({ country: "DE", subtotal: 1000, weightKg: 12.5, bulky: true }), 1790);
+  assert.equal(shippingCost({ country: "DE", subtotal: 1000, weightKg: 12.5, express: true, bulky: true }), 2440);
+  assert.equal(shippingCost({ country: "CH", subtotal: 5000, express: true, bulky: true }), 1550);
+  assert.equal(shippingCost({ country: "CH", subtotal: 9000, weightKg: 25, express: true, bulky: true }), 1550);
+});
+
+test("bulky false or missing gives the same prices as before", () => {
+  assert.equal(shippingCost({ country: "DE", subtotal: 2000, bulky: false }), 490);
+  assert.equal(shippingCost({ country: "DE", subtotal: 2000, bulky: undefined }), 490);
+  assert.equal(shippingCost({ country: "DE", subtotal: 5000, bulky: false }), 0);
+  assert.equal(shippingCost({ country: "AT", subtotal: 1000, weightKg: 12.5, express: true, bulky: false }), 1740);
+});
+
+test("non-boolean bulky is rejected with a clear error", () => {
+  assert.throws(
+    () => shippingCost({ country: "DE", subtotal: 1000, bulky: "false" }),
+    { name: "Error", message: /Invalid bulky: "false" \(string\)/ }
+  );
+  for (const subtotal of [1000, 6000]) {
+    for (const [bulky, shown] of [[1, "1"], [0, "0"], [null, "null"], [{}, "(object)"], ["yes", '"yes" (string)']]) {
+      assert.throws(
+        () => shippingCost({ country: "DE", subtotal, bulky }),
+        (err) => err instanceof Error && !(err instanceof TypeError) && /bulky/.test(err.message) && err.message.includes(shown),
+        `expected bulky ${String(bulky)} to throw at subtotal ${subtotal}`
+      );
+    }
+  }
+});
+
+test("bulky errors are reported after the other input errors", () => {
+  assert.throws(() => shippingCost({ country: "DE", subtotal: 1000, weightKg: -1, bulky: "yes" }), /Invalid weightKg: -1/);
+  assert.throws(() => shippingCost({ country: "DE", subtotal: 1000, express: "yes", bulky: "yes" }), /Invalid express/);
+});

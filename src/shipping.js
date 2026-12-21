@@ -6,7 +6,7 @@ const HEAVY_FROM_KG = 10;
 const HEAVY_SURCHARGE = 400;
 // Express delivery adds a flat EXPRESS_SURCHARGE (cents) and is never free, even above FREE_SHIPPING_FROM.
 const EXPRESS_SURCHARGE = 650;
-// Bulky parcels (longer than 120 cm) add a flat BULKY_SURCHARGE (cents).
+// Bulky parcels (longer than 120 cm) add a flat BULKY_SURCHARGE (cents) that always applies, even above FREE_SHIPPING_FROM.
 const BULKY_SURCHARGE = 900;
 
 // Readable form of a bad value for error messages; never throws.
@@ -35,9 +35,11 @@ export function shippingCost({ country, subtotal, weightKg = 0, express = false,
   if (typeof express !== "boolean") {
     throw new Error(`Invalid express: ${describe(express)} (must be true or false)`);
   }
-  const extra = express ? EXPRESS_SURCHARGE : 0;
+  if (typeof bulky !== "boolean") {
+    throw new Error(`Invalid bulky: ${describe(bulky)} (must be true or false)`);
+  }
+  const extra = (express ? EXPRESS_SURCHARGE : 0) + (bulky ? BULKY_SURCHARGE : 0);
   if (subtotal >= FREE_SHIPPING_FROM) return extra;
   const heavy = weightKg > HEAVY_FROM_KG ? HEAVY_SURCHARGE : 0;
-  const bulkyExtra = bulky ? BULKY_SURCHARGE : 0;
-  return base + heavy + extra + bulkyExtra;
+  return base + heavy + extra;
 }
