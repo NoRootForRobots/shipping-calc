@@ -1,5 +1,5 @@
 // Shipping cost in cents for an order.
-const RATES = { DE: 490, AT: 690, CH: 1290, NL: 590, BE: 590 };
+const RATES = { DE: 490, AT: 690, CH: 1290, NL: 590, BE: 590, FR: 690, IT: 790 };
 const FREE_SHIPPING_FROM = 5000;
 // Parcels heavier than HEAVY_FROM_KG pay a flat HEAVY_SURCHARGE (cents) on top of the base rate.
 const HEAVY_FROM_KG = 10;

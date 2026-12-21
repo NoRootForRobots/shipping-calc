@@ -9,6 +9,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 ### Added
 
 - Shipping to the Netherlands (NL) and Belgium (BE).
+- Shipping to France (FR) and Italy (IT).
 - Shipping cost calculator `shippingCost({ country, subtotal, weightKg })` in
   `src/shipping.js`, returning the shipping cost in cents for orders to
   Germany (DE), Austria (AT) and Switzerland (CH), with free shipping above a

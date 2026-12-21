@@ -13,5 +13,7 @@ Shipping cost calculator for a small web shop.
 | CH      | 12.90 EUR  |
 | NL      | 5.90 EUR   |
 | BE      | 5.90 EUR   |
+| FR      | 6.90 EUR   |
+| IT      | 7.90 EUR   |
 
 Orders to any other country are rejected.
