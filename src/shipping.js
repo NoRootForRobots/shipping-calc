@@ -34,7 +34,7 @@ export function shippingCost({ country, subtotal, weightKg = 0, express = false 
     throw new Error(`Invalid express: ${describe(express)} (must be true or false)`);
   }
   const extra = express ? EXPRESS_SURCHARGE : 0;
-  if (subtotal >= FREE_SHIPPING_FROM) return extra;
+  if (subtotal > FREE_SHIPPING_FROM) return extra;
   const heavy = weightKg > HEAVY_FROM_KG ? HEAVY_SURCHARGE : 0;
   return base + heavy + extra;
 }
