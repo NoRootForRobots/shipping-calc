@@ -211,3 +211,15 @@ test("express errors are reported after country, subtotal and weight errors", ()
   assert.throws(() => shippingCost({ country: "DE", subtotal: -1, weightKg: -1, express: "yes" }), /Invalid subtotal: -1/);
   assert.throws(() => shippingCost({ country: "DE", subtotal: 1000, weightKg: -1, express: "yes" }), /Invalid weightKg: -1/);
 });
+
+test("standard parcel to NL", () => {
+  assert.equal(shippingCost({ country: "NL", subtotal: 2000 }), 590);
+});
+test("standard parcel to BE", () => {
+  assert.equal(shippingCost({ country: "BE", subtotal: 2000 }), 590);
+});
+
+test("heavy parcels to NL and BE add the flat 4 euro surcharge", () => {
+  assert.equal(shippingCost({ country: "NL", subtotal: 1000, weightKg: 12.5 }), 990);
+  assert.equal(shippingCost({ country: "BE", subtotal: 1000, weightKg: 12.5 }), 990);
+});
