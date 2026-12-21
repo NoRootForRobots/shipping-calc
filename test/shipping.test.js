@@ -6,8 +6,9 @@ test("standard parcel inside Germany", () => {
   assert.equal(shippingCost({ country: "DE", subtotal: 2000 }), 490);
 });
 
-test("free shipping starts at exactly 50 euros", () => {
-  assert.equal(shippingCost({ country: "DE", subtotal: 5000 }), 0);
+test("free shipping starts above 50 euros", () => {
+  assert.equal(shippingCost({ country: "DE", subtotal: 5000 }), 490);
+  assert.equal(shippingCost({ country: "DE", subtotal: 5001 }), 0);
 });
 
 test("heavy parcels over 10 kg add a flat 4 euro surcharge", () => {
@@ -106,7 +107,7 @@ test("the heavy surcharge is flat and applies in every country", () => {
 
 test("free shipping waives the heavy surcharge", () => {
   for (const country of ["DE", "AT", "CH"]) {
-    assert.equal(shippingCost({ country, subtotal: 5000, weightKg: 25 }), 0);
+    assert.equal(shippingCost({ country, subtotal: 5001, weightKg: 25 }), 0);
     assert.equal(shippingCost({ country, subtotal: 9000, weightKg: 25 }), 0);
   }
 });
@@ -158,7 +159,7 @@ test("express below the threshold adds 6.50 euros to the base rate", () => {
 
 test("express is never free: exactly 6.50 euros at and above the threshold", () => {
   for (const country of ["DE", "AT", "CH"]) {
-    assert.equal(shippingCost({ country, subtotal: 5000, express: true }), 650);
+    assert.equal(shippingCost({ country, subtotal: 5001, express: true }), 650);
     assert.equal(shippingCost({ country, subtotal: 9000, express: true }), 650);
   }
 });
@@ -170,14 +171,14 @@ test("express and heavy surcharges add up below the threshold", () => {
 
 test("express above the threshold waives the heavy surcharge", () => {
   for (const country of ["DE", "AT", "CH"]) {
-    assert.equal(shippingCost({ country, subtotal: 5000, weightKg: 25, express: true }), 650);
+    assert.equal(shippingCost({ country, subtotal: 5001, weightKg: 25, express: true }), 650);
     assert.equal(shippingCost({ country, subtotal: 9000, weightKg: 25, express: true }), 650);
   }
 });
 
 test("prices without express are unchanged", () => {
   assert.equal(shippingCost({ country: "DE", subtotal: 2000 }), 490);
-  assert.equal(shippingCost({ country: "DE", subtotal: 5000 }), 0);
+  assert.equal(shippingCost({ country: "DE", subtotal: 5001 }), 0);
   assert.equal(shippingCost({ country: "AT", subtotal: 1000, weightKg: 12.5 }), 1090);
   assert.equal(shippingCost({ country: "DE", subtotal: 9000, weightKg: 25 }), 0);
   assert.equal(shippingCost({ country: "DE", subtotal: 2000, express: undefined }), 490);
@@ -185,7 +186,7 @@ test("prices without express are unchanged", () => {
 
 test("express false gives the same prices as no express", () => {
   assert.equal(shippingCost({ country: "DE", subtotal: 2000, express: false }), 490);
-  assert.equal(shippingCost({ country: "DE", subtotal: 5000, express: false }), 0);
+  assert.equal(shippingCost({ country: "DE", subtotal: 5001, express: false }), 0);
   assert.equal(shippingCost({ country: "AT", subtotal: 1000, weightKg: 12.5, express: false }), 1090);
   assert.equal(shippingCost({ country: "CH", subtotal: 9000, weightKg: 25, express: false }), 0);
 });

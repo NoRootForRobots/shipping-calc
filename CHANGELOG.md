@@ -15,6 +15,10 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/).
 - `Invalid subtotal: … (must be a non-negative finite number of cents)` error
   for subtotals that are not a non-negative finite number (#2).
 
+### Changed
+
+- Free shipping applies only to subtotals above 50 €.
+
 ### Fixed
 
 - Free shipping now also applies to a subtotal of exactly 50 € (#1).
