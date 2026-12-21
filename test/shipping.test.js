@@ -235,3 +235,7 @@ test("heavy parcels to FR and IT add the flat 4 euro surcharge", () => {
   assert.equal(shippingCost({ country: "FR", subtotal: 1000, weightKg: 12.5 }), 1090);
   assert.equal(shippingCost({ country: "IT", subtotal: 1000, weightKg: 12.5 }), 1190);
 });
+
+test("bulky parcels add a flat 9 euro surcharge", () => {
+  assert.equal(shippingCost({ country: "DE", subtotal: 2000, bulky: true }), 1390);
+});
