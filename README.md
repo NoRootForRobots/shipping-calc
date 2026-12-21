@@ -17,3 +17,8 @@ Shipping cost calculator for a small web shop.
 | IT      | 7.90 EUR   |
 
 Orders to any other country are rejected.
+
+## Bulky parcels
+
+Parcels longer than 120 cm are bulky: pass `bulky: true`. They pay 9.00 EUR on top.
+The bulky surcharge always applies, also on orders that qualify for free shipping.
